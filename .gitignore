@@ -1,0 +1,71 @@
+# Python
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.*.local
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+data/tr4ction.db
+data/materials/*
+!data/materials/.gitkeep
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node (se usar bundlers futuramente)
+node_modules/
+.npm
+.yarn/
+package-lock.json
+yarn.lock
+
+# AWS / Deployment
+.serverless/
+.aws-sam/
+*.zip
+.terraform/
+*.tfstate
+*.tfstate.backup
+
+# Vercel
+.vercel
+.next/
+out/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

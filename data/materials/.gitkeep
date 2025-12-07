@@ -1,0 +1,2 @@
+# Este arquivo mantém a pasta data/materials/ no Git
+# Os arquivos dentro desta pasta são ignorados pelo .gitignore

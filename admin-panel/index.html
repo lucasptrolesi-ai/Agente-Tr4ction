@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Painel Admin – TR4CTION Agent V2</title>
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="logo">Painel FCJ – TR4CTION Agent V2</div>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <h2>Login (time FCJ)</h2>
+        <label>Usuário</label>
+        <input id="username" placeholder="fcj_admin" />
+        <label>Senha</label>
+        <input id="password" type="password" placeholder="FCJ@tr4ction2025!" />
+        <button id="loginBtn">Entrar</button>
+        <p id="loginStatus" class="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Upload de materiais</h2>
+        <p>Após login, selecione um ou mais arquivos oficiais da trilha (PPTX, PDF, etc.).</p>
+        <input id="fileInput" type="file" multiple />
+        <button id="uploadBtn">Enviar materiais</button>
+        <p id="uploadStatus" class="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Status da base</h2>
+        <button id="refreshBtn">Atualizar status</button>
+        <pre id="statusBox" class="status-box"></pre>
+      </section>
+    </main>
+
+    <script src="js/admin.js"></script>
+  </body>
+</html>

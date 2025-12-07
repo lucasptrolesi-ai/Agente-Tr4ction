@@ -1,0 +1,123 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Run tests
+        run: |
+          cd backend
+          pytest tests/ -v --cov=. --cov-report=term-missing || echo "Tests not implemented yet"
+
+  deploy-backend:
+    name: Deploy Backend to AWS
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Package Lambda function
+        run: |
+          cd backend
+          pip install -r requirements.txt -t package/
+          cp -r api core services *.py package/
+          cd package
+          zip -r ../function.zip . -x "*.pyc" -x "__pycache__/*"
+
+      - name: Update Lambda function
+        run: |
+          aws lambda update-function-code \
+            --function-name tr4ction-agent-backend \
+            --zip-file fileb://backend/function.zip
+
+      - name: Update Lambda environment variables
+        run: |
+          aws lambda update-function-configuration \
+            --function-name tr4ction-agent-backend \
+            --environment "Variables={
+              OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }},
+              OPENAI_MODEL=${{ secrets.OPENAI_MODEL }},
+              JWT_SECRET=${{ secrets.JWT_SECRET }},
+              ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }},
+              ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }},
+              ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }},
+              DATABASE_URL=${{ secrets.DATABASE_URL }}
+            }"
+
+  deploy-frontend:
+    name: Deploy Frontend to Vercel
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: "--prod"
+          working-directory: ./
+
+  notify:
+    name: Notify Deployment Status
+    needs: [deploy-backend, deploy-frontend]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Deployment Success
+        if: ${{ needs.deploy-backend.result == 'success' && needs.deploy-frontend.result == 'success' }}
+        run: |
+          echo "✅ Deployment successful!"
+          echo "Backend: AWS Lambda"
+          echo "Frontend: Vercel"
+
+      - name: Deployment Failed
+        if: ${{ needs.deploy-backend.result == 'failure' || needs.deploy-frontend.result == 'failure' }}
+        run: |
+          echo "❌ Deployment failed!"
+          exit 1

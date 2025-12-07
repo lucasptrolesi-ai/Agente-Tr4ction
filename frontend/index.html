@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TR4CTION Agent V2 – FCJ Marketing</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="logo">TR4CTION Agent V2</div>
+      <div class="subtitle">Seu mentor de marketing na trilha FCJ</div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <h2>Configuração</h2>
+
+        <label>Nome da Startup</label>
+        <input id="startupInput" placeholder="Ex: Trolesi AI Tech" />
+
+        <label>Nome do Founder</label>
+        <input id="founderInput" placeholder="Ex: Lucas Peixoto" />
+
+        <label>Etapa da trilha</label>
+        <select id="stepSelect">
+          <option value="todas">Todas as etapas</option>
+          <option value="diagnostico">Diagnóstico</option>
+          <option value="icp_swot">ICP & SWOT</option>
+          <option value="persona">Persona & Jornada</option>
+          <option value="funil">Funil & Conteúdo</option>
+          <option value="midia_paga">Mídia paga & métricas</option>
+        </select>
+
+        <div class="box">
+          <h3>Base de conhecimento</h3>
+          <p id="statsDocs">Documentos: –</p>
+          <p id="statsLoaded">Etapas: –</p>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="tabs">
+          <button class="tab tab--active" data-tab="tabAgent">Agente</button>
+          <button class="tab" data-tab="tabTemplates">Templates TR4CTION</button>
+        </div>
+
+        <div id="tabAgent" class="panel panel--active">
+          <div id="chatWindow" class="chat-window"></div>
+
+          <div class="chat-input-area">
+            <textarea
+              id="chatInput"
+              placeholder="Digite sua pergunta sobre a trilha FCJ..."
+            ></textarea>
+            <button id="sendBtn">Enviar</button>
+          </div>
+        </div>
+
+        <div id="tabTemplates" class="panel">
+          <p>
+            Em breve: preenchimento guiado de templates da trilha e exportação
+            para XLSX/CSV diretamente por aqui.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
